@@ -11,7 +11,7 @@ HTTPS (достаточно self-signed сертификата).
 
 ## Машинка на CGloud
 
-Из Google Cloud Console, находим "Compute Envine/VM Instances" и жмем "Create New Instance".
+Из Google Cloud Console, находим "Compute Engine/VM Instances" и жмем "Create Instance".
 
 Вместо standard выбираем машинку подешевле - micro пойдет.
 
@@ -25,7 +25,7 @@ HTTPS (достаточно self-signed сертификата).
 В консоли идем в "VPC networking/External IP addresses". Находим нашу машинку и меняем тип внешнего
 адреса с Ephemeral на Static.
 
-Получили внешний статический адрес 35.35.35.36 (например)
+Получили внешний статический адрес 35.35.35.36 (например). Запомним его - он нам вскоре понадобицца.
 
 ### Подготовка
 
@@ -53,7 +53,7 @@ cd /etc/nginx
 sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/nginx/cert.key -out /etc/nginx/cert.crt
 ```
 
-### Настраиваем конфигурацию `nginx`
+## Настраиваем конфигурацию `nginx`
 
 Опять же, надо знать внешний IP-адрес нашей машинки.
 
@@ -102,7 +102,7 @@ server {
 
 В трёх местах надо заменить `<<IP>>` на реальный адрес.
 
-Детали этой конфигурации смотри в https://www.digitalocean.com/community/tutorials/how-to-configure-nginx-with-ssl-as-a-reverse-proxy-for-jenkins
+Объяснение этой конфигурации смотри в https://www.digitalocean.com/community/tutorials/how-to-configure-nginx-with-ssl-as-a-reverse-proxy-for-jenkins
 
 Теперь перестартуем `nginx` (не уверен что это требуется - может он сам заметит что файл поменялся?)
 
@@ -133,6 +133,7 @@ curl https://35.35.35.36 -k
 
 ### Запустим сервер и проверим
 
+Сразу засунем сервер в фоновый режим, чтобы не открывать новую консоль.
 ```
 python3 -m http.server 8080 &
 ```
@@ -158,11 +159,11 @@ curl https://35.35.35.36 -k
 </html>
 ```
 
-Получили 200!
+Получили 200! Победа! Идем пить пиво...
 
 ### Что дальше?
 
-1. Попробуем снаружи тот же `curl -k`.
+1. Попробуем снаружи тот же `curl -k`. Должно сработать (HTTP 200)
 
 2. Остановим HTTP сервис
 ```
@@ -181,3 +182,15 @@ fg
 
 ## PS
 Большая часть информации взята из: https://www.digitalocean.com/community/tutorials/how-to-configure-nginx-with-ssl-as-a-reverse-proxy-for-jenkins
+
+
+## PPS: А если есть купленный сертификат?
+
+Тогда его надо положить в то же место: `/etc/nginx/cert.{key,pem}` вместо самодельного.
+
+Однако в купленом сертификате забито имя домена, а не IP адрес, так что надо пойти в настройки DNS вашего
+домена и прописать <<IP>> как значение записи с типом A для того имени что в сертификате.
+
+## PPPS: А как бы через LetsEncrypt?
+
+Интересно попробовать, но пока не делал - автоматически обновляемые короткоживущие сертификаты. И безплатно!
