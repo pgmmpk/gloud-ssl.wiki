@@ -19,10 +19,11 @@ HTTPS (достаточно self-signed сертификата).
 
 Включаем Allow HTTP, Allow HTTPS
 
-Жмем "Create" и ждём пока раскрутиться
+Жмем "Create" и ждём пока раскрутится
 
 ### Статический IP адрес нужен!
-В свойствах машинки?
+В консоли идем в "VPC networking/External IP addresses". Находим нашу машинку и меняем тип внешнего
+адреса с Ephemeral на Static.
 
 Получили внешний статический адрес 35.35.35.36 (например)
 
@@ -43,7 +44,8 @@ sudo apt-get install nginx
 
 ## Создаем self-signed сертификат
 
-IMPORTANT: Надо знать внешний IP-адрес и указать его как FQDN при создании сертификата.
+IMPORTANT: Надо знать внешний IP-адрес и указать его как FQDN при создании сертификата (будет такой вопрос
+в интерактивной сессии при создании сертификата)
 
 Удобно создавать сертификат прямо в `/etc/nginx`:
 ```
@@ -55,7 +57,7 @@ sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/nginx/cert
 
 Опять же, надо знать внешний IP-адрес нашей машинки.
 
-Берем вот эту конфигурацию и записываем в `sudo vi /etc/nginx/sites-enabled/default`
+Берем вот эту конфигурацию и записываем в `/etc/nginx/sites-enabled/default`
 ```
 sudo vi /etc/nginx/sites-enabled/default 
 ```
@@ -170,6 +172,12 @@ fg
 
 3. Напишем настоящий сервис и запустим на порту 8080
 
+## Почистить всё
+В облаке гугла мы используем два ресурса (возможно платных!): машинку и статический адрес.
+
+Стираем машинку в Cloud Compute/VM Instances
+
+Стираем статический адрес в VPC networking/External IP addresses
 
 ## PS
 Большая часть информации взята из: https://www.digitalocean.com/community/tutorials/how-to-configure-nginx-with-ssl-as-a-reverse-proxy-for-jenkins
