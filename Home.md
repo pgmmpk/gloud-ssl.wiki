@@ -48,7 +48,7 @@ IMPORTANT: Надо знать внешний IP-адрес и указать е
 Удобно создавать сертификат прямо в `/etc/nginx`:
 ```
 cd /etc/nginx
-...
+sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/nginx/cert.key -out /etc/nginx/cert.crt
 ```
 
 ### Настраиваем конфигурацию `nginx`
@@ -169,3 +169,7 @@ fg
 ```
 
 3. Напишем настоящий сервис и запустим на порту 8080
+
+
+## PS
+Большая часть информации взята из: https://www.digitalocean.com/community/tutorials/how-to-configure-nginx-with-ssl-as-a-reverse-proxy-for-jenkins
